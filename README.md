@@ -1,35 +1,37 @@
-# LangChain Docs RAG Agent
+# RAG Agent for Your Documents
 
-A chat assistant that answers questions about the official LangChain documentation, in Spanish, and cites the file and page behind each fact. If the answer is not in the documents, it is instructed to say so instead of guessing.
+A chat assistant that answers questions about PDF documents, in Spanish, and cites the file and page behind each fact. It opens with part of the official LangChain documentation loaded, and you can upload your own PDFs. If the answer is not in the documents, it is instructed to say so instead of guessing.
 
 Built with LangChain, Gemini and Streamlit. It runs on the Gemini API free tier.
 
 ## Features
 
+- **Upload your own PDFs:** each browser session gets its own index and its own agent, so documents are not mixed between users.
 - **Agentic retrieval:** the agent decides when to search, writes its own query, and can search again if the results are not enough. A greeting does not trigger a search.
 - **Cross-language search:** you ask in Spanish and it finds answers in English documents, because embeddings compare meaning rather than words.
 - **Page-level citations:** each chunk keeps its source file and page number.
 - **Visible evidence:** the web app shows the chunks retrieved for each answer, so you can check the citations yourself.
 - **Conversation memory:** follow-up questions such as "can you give me an example of that?" work.
-- **Saved index:** embeddings are computed once and stored on disk, not on every run.
+- **Saved index:** embeddings for the sample documents are computed once and stored on disk, not on every run.
 
 ## How it works
 
 ```text
-INDEXING (once)
-PDFs -> pages with metadata -> chunks -> Gemini embeddings -> vector_store.json
+INDEXING
+PDFs -> pages with metadata -> chunks -> Gemini embeddings -> vector store
+(sample docs are saved to vector_store.json; uploads stay in memory)
 
 ASKING (every question)
-Question -> agent -> buscar_documentacion tool -> top 8 chunks -> cited answer
+Question -> agent -> buscar_documentos tool -> top 8 chunks -> cited answer
 ```
 
 | File | Role |
 |---|---|
 | `file_reader.py` | Reads the PDFs and returns one `Document` per page |
-| `indexing.py` | Splits pages into chunks, embeds them and saves the index |
-| `tools.py` | Exposes semantic search as a tool for the agent |
-| `agent.py` | Defines the model, the system prompt and the memory |
-| `app.py` | Streamlit web chat |
+| `indexing.py` | Splits pages into chunks and creates the vector store; run it to save the sample index |
+| `tools.py` | Creates a search tool for a given vector store |
+| `agent.py` | Creates an agent with its model, system prompt and memory |
+| `app.py` | Streamlit web chat and PDF upload |
 | `chat.py` | Terminal chat |
 | `rag.py`, `buscar.py`, `check.py` | Small scripts from earlier steps, useful to study each part on its own |
 
@@ -60,7 +62,7 @@ uv run python indexing.py
 uv run streamlit run app.py
 ```
 
-To use your own documents, put the PDFs in `pdfs/`, run `indexing.py` again, and update the prompt in `agent.py` and the tool description in `tools.py`. On the free tier, Google may use the data you send to improve its products, so do not index private documents.
+To use your own documents, upload them in the sidebar and click **Procesar**. On the free tier, Google may use the data you send to improve its products, so do not upload private documents.
 
 ## What I learned
 
@@ -70,8 +72,9 @@ To use your own documents, put the PDFs in `pdfs/`, run `indexing.py` again, and
 
 ## Limitations
 
-- The index covers two documentation pages: tools and short-term memory.
-- Conversation memory lives in RAM and is lost when the app stops.
+- The sample index covers two documentation pages: tools and short-term memory.
+- Uploads are limited to 100 chunks in total, to stay within the free tier.
+- Conversations and uploaded documents live in RAM and are lost when you reload the page or stop the app.
 - Quality was checked by hand on a few questions; there is no automated evaluation yet.
 - Scanned PDFs are not supported, since there is no OCR.
 

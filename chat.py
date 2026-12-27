@@ -1,6 +1,9 @@
 from langchain.messages import HumanMessage
 
-from agent import agent
+from agent import crear_agente
+from indexing import cargar_vector_store
+
+agent = crear_agente(cargar_vector_store())
 
 config = {"configurable": {"thread_id": "chat-1"}}
 
