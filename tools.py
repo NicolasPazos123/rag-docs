@@ -9,8 +9,8 @@ embeddings = GoogleGenerativeAIEmbeddings(model="gemini-embedding-001")
 vector_store = InMemoryVectorStore.load("vector_store.json", embeddings)
 
 
-@tool
-def buscar_documentacion(consulta: str) -> str:
+@tool(response_format="content_and_artifact")
+def buscar_documentacion(consulta: str) -> tuple[str, list[dict]]:
     """Busca en la documentación oficial de LangChain sobre tools y memoria.
 
     Args:
@@ -19,11 +19,17 @@ def buscar_documentacion(consulta: str) -> str:
     resultados = vector_store.similarity_search(consulta, k=8)
 
     contexto = ""
+    fuentes = []
     for doc in resultados:
         contexto += f"[{doc.metadata['source']}, página {doc.metadata['page']}]\n"
         contexto += doc.page_content + "\n\n"
+        fuentes.append({
+            "archivo": doc.metadata["source"],
+            "pagina": doc.metadata["page"],
+            "texto": doc.page_content,
+        })
 
-    return contexto
+    return contexto, fuentes
 
 
 if __name__ == "__main__":
