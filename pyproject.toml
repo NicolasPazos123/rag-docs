@@ -1,0 +1,13 @@
+[project]
+name = "rag-docs"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "deepagents>=0.7.56",
+    "langchain>=1.7.1",
+    "langchain-google-genai>=4.6.1",
+    "langchain-text-splitters>=1.2.0",
+    "numpy>=2.5.5",
+    "pypdf>=7.4.2",
+    "python-dotenv>=1.2.4",
+]
