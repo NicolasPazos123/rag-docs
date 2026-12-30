@@ -2,6 +2,8 @@
 
 A chat assistant that answers questions about PDF documents, in Spanish, and cites the file and page behind each fact. It opens with part of the official LangChain documentation loaded, and you can upload your own PDFs. If the answer is not in the documents, it is instructed to say so instead of guessing.
 
+![The app answering a question and citing the file and page](docs/captura.png)
+
 Built with LangChain, Gemini and Streamlit. It runs on the Gemini API free tier.
 
 ## Features
@@ -13,6 +15,10 @@ Built with LangChain, Gemini and Streamlit. It runs on the Gemini API free tier.
 - **Visible evidence:** the web app shows the chunks retrieved for each answer, so you can check the citations yourself.
 - **Conversation memory:** follow-up questions such as "can you give me an example of that?" work.
 - **Saved index:** embeddings for the sample documents are computed once and stored on disk, not on every run.
+
+Every answer can be checked against the chunks the agent retrieved:
+
+![Expanded list of retrieved chunks with their file and page](docs/fragmentos.png)
 
 ## How it works
 
